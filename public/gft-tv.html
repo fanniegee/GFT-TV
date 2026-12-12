@@ -543,6 +543,12 @@
       </div>
     </section>
 
+    <section class="section" id="spotlight-releases">
+      <h2>Spotlight Originals</h2>
+      <p style="color:#bdcbe0;line-height:1.8;max-width:850px">Films, dramas, comedies and video projects approved for GFT.TV.</p>
+      <div id="spotlightTvGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px"></div>
+      <p id="spotlightTvStatus" role="status" style="color:#bdcbe0">Loading approved releases…</p>
+    </section>
     <section class="section" id="about">
       <h2>About GFT.TV</h2>
       <p style="color:#bdcbe0;line-height:1.8;max-width:850px">
@@ -556,6 +562,9 @@
 
   <div id="gft-public-footer"></div><script src="/public-footer.js" data-config-endpoint="/api/trust-public-config" defer></script>
 
+  <script>
+    (async()=>{const grid=document.getElementById('spotlightTvGrid'),status=document.getElementById('spotlightTvStatus');try{const response=await fetch('/api/spotlight/publications',{cache:'no-store'}),data=await response.json();if(!response.ok)throw Error(data.error);grid.replaceChildren();for(const item of data.items||[]){const card=document.createElement('article');card.style='padding:18px;border:1px solid #203451;border-radius:16px;background:#0d1c31';const title=document.createElement('h3');title.textContent=item.title;const who=document.createElement('p');who.textContent='By '+(item.profile?.display_name||'Spotlight Creator')+(item.profile?.headline?' · '+item.profile.headline:'');const description=document.createElement('p');description.textContent=item.description||'';if(item.profile?.details?.portraitUrl){const portrait=document.createElement('img');portrait.src=item.profile.details.portraitUrl;portrait.alt='Creator profile portrait';portrait.loading='lazy';portrait.style='width:76px;height:76px;border-radius:50%;object-fit:cover';card.append(portrait)}if(item.profile?.biography){const bio=document.createElement('p');bio.textContent=item.profile.biography;card.append(bio)}let media;if(item.media_type.startsWith('video/')){media=document.createElement('video');media.controls=true;media.playsInline=true;media.src=item.mediaUrl;media.style='width:100%;max-height:420px;border-radius:12px'}else{media=document.createElement('a');media.href=item.mediaUrl;media.textContent='Open approved video work';media.style='color:#8fd9ff'}card.append(title,who,description,media);grid.append(card)}status.textContent=(data.items||[]).length?'Approved Spotlight releases':'No Spotlight releases are published yet.'}catch(e){status.textContent=e.message||'Spotlight releases are temporarily unavailable.'}})();
+  </script>
   <script>
     /*
       GFT.TV IMAGES — EASY TO EDIT

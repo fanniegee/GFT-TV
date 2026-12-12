@@ -9,6 +9,25 @@ app.use(express.json());
 app.get('/app-worker.js', (_req, res) => res.set({'Cache-Control':'no-store','Service-Worker-Allowed':'/'}).sendFile(path.join(__dirname, '../public/app-worker.js')));
 app.use(express.static(path.join(__dirname, '../public')));
 
+const gftOrigin = (process.env.GFT_PUBLIC_API_ORIGIN || 'https://guvazafamilytrust.com').replace(/\/$/, '');
+app.get('/api/spotlight/publications', async (_req, res) => {
+  try {
+    const upstream = await fetch(gftOrigin + '/api/spotlight/publishing/catalog?destination=tv', { signal: AbortSignal.timeout(10000) });
+    if (!upstream.ok) return res.status(503).json({ ok:false, error:'The Spotlight catalogue is temporarily unavailable.' });
+    const result = await upstream.json();
+    return res.set('Cache-Control','public, max-age=60').json({ ok:true, items:(result.items||[]).map(item=>({...item,mediaUrl:'/api/spotlight/publications/'+encodeURIComponent(item.publication_id)+'/media'})) });
+  } catch { return res.status(503).json({ ok:false, error:'The Spotlight catalogue is temporarily unavailable.' }); }
+});
+app.get('/api/spotlight/publications/:id/media', async (req, res) => {
+  try {
+    const upstream = await fetch(gftOrigin + '/api/spotlight/publishing/media/' + encodeURIComponent(req.params.id) + '?play=1', { signal: AbortSignal.timeout(30000) });
+    if (!upstream.ok) return res.sendStatus(upstream.status);
+    res.set('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
+    res.set('Cache-Control','public, max-age=300');
+    return res.send(Buffer.from(await upstream.arrayBuffer()));
+  } catch { return res.status(503).json({ ok:false, error:'This programme is temporarily unavailable.' }); }
+});
+
 app.get('/api/trust-public-config', async (_req, res) => {
   try {
     const upstream = await fetch('https://guvazafamilytrust.com/api/config/public', { signal: AbortSignal.timeout(8000) });
