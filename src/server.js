@@ -19,6 +19,23 @@ app.get('/api/trust-public-config', async (_req, res) => {
   } catch { return res.status(503).json({ ok:false, error:'Public Trust settings are temporarily unavailable.' }); }
 });
 
+app.get('/api/operations/public', async (_req, res) => {
+  try {
+    const upstream = await fetch('https://gft-fmt.onrender.com/api/gft-tv/public-operations', {
+      signal: AbortSignal.timeout(8000),
+      headers: { Accept: 'application/json' }
+    });
+    if (!upstream.ok) return res.status(503).json({ ok: false, error: 'Channel operations are temporarily unavailable.' });
+    const data = await upstream.json();
+    if (!data.ok || !Array.isArray(data.channels) || !Array.isArray(data.programming)) {
+      return res.status(503).json({ ok: false, error: 'Channel operations returned an invalid response.' });
+    }
+    return res.set('Cache-Control', 'public, max-age=30').json(data);
+  } catch {
+    return res.status(503).json({ ok: false, error: 'Channel operations are temporarily unavailable.' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     service: 'GFT.TV',
