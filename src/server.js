@@ -80,6 +80,25 @@ app.post('/api/spotlight/marketing/analytics/events', express.json({limit:'4kb',
   }
 });
 
+app.get('/api/operations/public', async (_req, res) => {
+  try {
+    const upstream = await fetch(new URL('/api/gft-tv/public-operations', GFT_FMT_ORIGIN), {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(8000),
+      redirect: 'error'
+    });
+    if (!upstream.ok) return res.status(503).json({ ok:false, error:'Channel operations are temporarily unavailable.' });
+    const data = await upstream.json();
+    if (!data.ok || !Array.isArray(data.channels) || !Array.isArray(data.programming)) {
+      return res.status(503).json({ ok:false, error:'Channel operations returned an invalid response.' });
+    }
+    return res.set('Cache-Control','public, max-age=30').json(data);
+  } catch (error) {
+    console.error('GFT.TV channel operations:', error.name || 'upstream_error');
+    return res.status(503).json({ ok:false, error:'Channel operations are temporarily unavailable.' });
+  }
+});
+
 app.get('/api/spotlight/publishing/media/:id', async (req, res) => {
   if (!publicationIdPattern.test(req.params.id)) return res.sendStatus(404);
   try {
