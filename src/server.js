@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const { Readable } = require('node:stream');
+const { createHmac } = require('node:crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -61,11 +62,15 @@ app.get('/api/spotlight/marketing/distribution', async (req,res)=>{
     return res.status(503).json({ok:false,error:'Approved campaign placements are temporarily unavailable.'});
   }
 });
-app.post('/api/spotlight/marketing/analytics/events', express.json({limit:'4kb'}), async(req,res)=>{
+app.post('/api/spotlight/marketing/analytics/events', express.json({limit:'4kb',verify:(req,_res,buffer)=>{req.marketingAnalyticsRawBody=Buffer.from(buffer)}}), async(req,res)=>{
   try {
+    const secret=process.env.GFT_TV_ANALYTICS_SECRET,raw=req.marketingAnalyticsRawBody;
+    if(!secret||!raw)return res.status(503).json({ok:false,error:'Campaign analytics are not configured.'});
+    const timestamp=String(Date.now());
+    const signature=createHmac('sha256',secret).update(timestamp+'.').update(raw).digest('base64url');
     const upstream=await fetch(new URL('/api/spotlight/marketing/analytics/events',GFT_FMT_ORIGIN),{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify(req.body||{}),signal:AbortSignal.timeout(8000),redirect:'error'
+      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-GFT-TV-Timestamp':timestamp,'X-GFT-TV-Signature':signature},
+      body:raw,signal:AbortSignal.timeout(8000),redirect:'error'
     });
     const data=await upstream.json().catch(()=>({ok:false}));
     return res.status(upstream.status).set('Cache-Control','no-store').json(data);
