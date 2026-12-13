@@ -10,16 +10,46 @@ app.get('/app-worker.js', (_req, res) => res.set({'Cache-Control':'no-store','Se
 app.use(express.static(path.join(__dirname, '../public')));
 
 const gftOrigin = (process.env.GFT_PUBLIC_API_ORIGIN || 'https://guvazafamilytrust.com').replace(/\/$/, '');
+async function loadSpotlightTvCatalog() {
+  const upstream = await fetch(gftOrigin + '/api/spotlight/publishing/catalog?destination=tv', { signal: AbortSignal.timeout(10000) });
+  if (!upstream.ok) throw new Error('The Spotlight catalogue is temporarily unavailable.');
+  const result = await upstream.json();
+  if (!result.ok || !Array.isArray(result.items)) throw new Error('The Spotlight catalogue is temporarily unavailable.');
+  return result.items;
+}
+
+function publicationAccessTier(item) {
+  const tier = String(item?.access_tier || item?.accessTier || item?.release_type || item?.releaseType || item?.pricing?.accessTier || 'free').trim().toLowerCase();
+  return tier === 'premium' ? 'premium' : 'free';
+}
+
 app.get('/api/spotlight/publications', async (_req, res) => {
   try {
-    const upstream = await fetch(gftOrigin + '/api/spotlight/publishing/catalog?destination=tv', { signal: AbortSignal.timeout(10000) });
-    if (!upstream.ok) return res.status(503).json({ ok:false, error:'The Spotlight catalogue is temporarily unavailable.' });
-    const result = await upstream.json();
-    return res.set('Cache-Control','public, max-age=60').json({ ok:true, items:(result.items||[]).map(item=>({...item,mediaUrl:'/api/spotlight/publications/'+encodeURIComponent(item.publication_id)+'/media'})) });
+    const items = await loadSpotlightTvCatalog();
+    return res.set('Cache-Control','public, max-age=60').json({
+      ok:true,
+      items:items.map(item=>({
+        ...item,
+        accessTier:publicationAccessTier(item),
+        playbackAvailable:publicationAccessTier(item) === 'free',
+        mediaUrl:'/api/spotlight/publications/'+encodeURIComponent(item.publication_id)+'/media'
+      }))
+    });
   } catch { return res.status(503).json({ ok:false, error:'The Spotlight catalogue is temporarily unavailable.' }); }
 });
 app.get('/api/spotlight/publications/:id/media', async (req, res) => {
   try {
+    const items = await loadSpotlightTvCatalog();
+    const publication = items.find(item=>String(item.publication_id) === String(req.params.id));
+    if (!publication) return res.sendStatus(404);
+    if (publicationAccessTier(publication) === 'premium') {
+      res.set('Cache-Control','no-store');
+      return res.status(403).json({
+        ok:false,
+        code:'PREMIUM_PLAYBACK_NOT_CONFIGURED',
+        error:'Premium playback is not open yet. This title remains locked until secure viewer sign-in and payment verification are connected.'
+      });
+    }
     const upstream = await fetch(gftOrigin + '/api/spotlight/publishing/media/' + encodeURIComponent(req.params.id) + '?play=1', { signal: AbortSignal.timeout(30000) });
     if (!upstream.ok) return res.sendStatus(upstream.status);
     res.set('Content-Type', upstream.headers.get('content-type') || 'application/octet-stream');
