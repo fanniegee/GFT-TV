@@ -50,15 +50,16 @@ app.get('/api/spotlight/publishing/media/:id', async (req, res) => {
   try {
     const upstreamUrl = new URL('/api/spotlight/publishing/media/' + encodeURIComponent(req.params.id), GFT_FMT_ORIGIN);
     if (req.query.play === '1') upstreamUrl.searchParams.set('play', '1');
-    const upstream = await fetch(upstreamUrl, { signal:AbortSignal.timeout(30000), redirect:'error' });
+    const upstream = await fetch(upstreamUrl, { headers: req.headers.range ? { Range:req.headers.range } : {}, signal:AbortSignal.timeout(30000), redirect:'error' });
     if (!upstream.ok || !upstream.body) return res.sendStatus(upstream.status === 404 ? 404 : 503);
-    res.set({
+    res.status(upstream.status).set({
       'Content-Type': upstream.headers.get('content-type') || 'application/octet-stream',
       'Content-Disposition': upstream.headers.get('content-disposition') || 'inline',
       'Cache-Control': 'public, max-age=300',
-      'X-Content-Type-Options': 'nosniff'
+      'X-Content-Type-Options': 'nosniff',
+      'Accept-Ranges': upstream.headers.get('accept-ranges') || 'bytes'
     });
-    if (upstream.headers.get('content-length')) res.set('Content-Length', upstream.headers.get('content-length'));
+    for (const header of ['content-length','content-range']) if (upstream.headers.get(header)) res.set(header, upstream.headers.get(header));
     return Readable.fromWeb(upstream.body).pipe(res);
   } catch (error) {
     console.error('GFT.TV Spotlight media:', error.name || 'upstream_error');
