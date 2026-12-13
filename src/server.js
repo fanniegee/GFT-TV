@@ -45,6 +45,36 @@ app.get('/api/spotlight/publishing/catalog', async (req, res) => {
   }
 });
 
+app.get('/api/spotlight/marketing/distribution', async (req,res)=>{
+  const channel=String(req.query.channel||'');
+  if(!['sports_world','sports_news','world_music','world_religion','movie_world','drama_lab'].includes(channel))
+    return res.status(400).json({ok:false,error:'Invalid GFT.TV channel.'});
+  try {
+    const upstream=await fetch(new URL('/api/spotlight/marketing/distribution?channel='+encodeURIComponent(channel),GFT_FMT_ORIGIN),{
+      headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000),redirect:'error'
+    });
+    if(!upstream.ok)return res.status(503).json({ok:false,error:'Approved campaign placements are temporarily unavailable.'});
+    const data=await upstream.json();
+    return res.set('Cache-Control','public, max-age=30').json(data);
+  } catch(error) {
+    console.error('GFT.TV marketing distribution:',error.name||'upstream_error');
+    return res.status(503).json({ok:false,error:'Approved campaign placements are temporarily unavailable.'});
+  }
+});
+app.post('/api/spotlight/marketing/analytics/events', express.json({limit:'4kb'}), async(req,res)=>{
+  try {
+    const upstream=await fetch(new URL('/api/spotlight/marketing/analytics/events',GFT_FMT_ORIGIN),{
+      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(req.body||{}),signal:AbortSignal.timeout(8000),redirect:'error'
+    });
+    const data=await upstream.json().catch(()=>({ok:false}));
+    return res.status(upstream.status).set('Cache-Control','no-store').json(data);
+  } catch(error) {
+    console.error('GFT.TV marketing analytics:',error.name||'upstream_error');
+    return res.status(503).json({ok:false,error:'Campaign analytics are temporarily unavailable.'});
+  }
+});
+
 app.get('/api/spotlight/publishing/media/:id', async (req, res) => {
   if (!publicationIdPattern.test(req.params.id)) return res.sendStatus(404);
   try {
