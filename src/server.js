@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const { Readable } = require('node:stream');
+const { createHmac } = require('node:crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,6 +43,40 @@ app.get('/api/spotlight/publishing/catalog', async (req, res) => {
   } catch (error) {
     console.error('GFT.TV Spotlight catalogue:', error.name || 'upstream_error');
     return res.status(503).json({ ok:false, error:'The published catalogue is temporarily unavailable.' });
+  }
+});
+
+app.get('/api/spotlight/marketing/distribution', async (req,res)=>{
+  const channel=String(req.query.channel||'');
+  if(!['sports_world','sports_news','world_music','world_religion','movie_world','drama_lab'].includes(channel))
+    return res.status(400).json({ok:false,error:'Invalid GFT.TV channel.'});
+  try {
+    const upstream=await fetch(new URL('/api/spotlight/marketing/distribution?channel='+encodeURIComponent(channel),GFT_FMT_ORIGIN),{
+      headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000),redirect:'error'
+    });
+    if(!upstream.ok)return res.status(503).json({ok:false,error:'Approved campaign placements are temporarily unavailable.'});
+    const data=await upstream.json();
+    return res.set('Cache-Control','public, max-age=30').json(data);
+  } catch(error) {
+    console.error('GFT.TV marketing distribution:',error.name||'upstream_error');
+    return res.status(503).json({ok:false,error:'Approved campaign placements are temporarily unavailable.'});
+  }
+});
+app.post('/api/spotlight/marketing/analytics/events', express.json({limit:'4kb',verify:(req,_res,buffer)=>{req.marketingAnalyticsRawBody=Buffer.from(buffer)}}), async(req,res)=>{
+  try {
+    const secret=process.env.GFT_TV_ANALYTICS_SECRET,raw=req.marketingAnalyticsRawBody;
+    if(!secret||!raw)return res.status(503).json({ok:false,error:'Campaign analytics are not configured.'});
+    const timestamp=String(Date.now());
+    const signature=createHmac('sha256',secret).update(timestamp+'.').update(raw).digest('base64url');
+    const upstream=await fetch(new URL('/api/spotlight/marketing/analytics/events',GFT_FMT_ORIGIN),{
+      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','X-GFT-TV-Timestamp':timestamp,'X-GFT-TV-Signature':signature},
+      body:raw,signal:AbortSignal.timeout(8000),redirect:'error'
+    });
+    const data=await upstream.json().catch(()=>({ok:false}));
+    return res.status(upstream.status).set('Cache-Control','no-store').json(data);
+  } catch(error) {
+    console.error('GFT.TV marketing analytics:',error.name||'upstream_error');
+    return res.status(503).json({ok:false,error:'Campaign analytics are temporarily unavailable.'});
   }
 });
 
