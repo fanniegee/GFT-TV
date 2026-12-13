@@ -172,6 +172,8 @@ footer {
 <link rel="stylesheet" href="/public-footer.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
 <link rel="stylesheet" href="/typography.css">
+
+<link rel="stylesheet" href="/spotlight-tv-feed.css">
 </head>
 
 <body>
@@ -241,6 +243,15 @@ footer {
     </p>
   </div>
 </section>
+
+<section class="spotlight-tv-section" data-face-label="Guvaza Sports World" aria-labelledby="spotlight-tv-heading-sports_world">
+  <h2 id="spotlight-tv-heading-sports_world">Spotlight Studio releases</h2>
+  <p>Approved creator projects for Guvaza Sports World, grouped by their selected TV classification.</p>
+  <div class="spotlight-tv-grid" data-spotlight-grid aria-live="polite"></div>
+  <p data-spotlight-status role="status">Loading approved releases…</p>
+</section>
+<script src="/spotlight-tv-feed.js" data-face="sports_world" defer></script>
+
 </main>
 
 <div id="gft-public-footer"></div><script src="/public-footer.js" data-config-endpoint="/api/trust-public-config" defer></script>

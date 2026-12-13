@@ -23,13 +23,17 @@ function publicationAccessTier(item) {
   return tier === 'premium' ? 'premium' : 'free';
 }
 
-app.get('/api/spotlight/publications', async (_req, res) => {
+app.get('/api/spotlight/publications', async (req, res) => {
   try {
-    const items = await loadSpotlightTvCatalog();
+    const face = String(req.query.face || '').trim();
+    const catalog = await loadSpotlightTvCatalog();
+    const items = face ? catalog.filter(item => String(item.tv_face || '') === face) : catalog;
     return res.set('Cache-Control','public, max-age=60').json({
       ok:true,
       items:items.map(item=>({
         ...item,
+        tvFace:item.tv_face || '',
+        tvFaceLabel:item.tv_face_label || '',
         accessTier:publicationAccessTier(item),
         playbackAvailable:publicationAccessTier(item) === 'free',
         mediaUrl:'/api/spotlight/publications/'+encodeURIComponent(item.publication_id)+'/media'

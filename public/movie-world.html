@@ -336,6 +336,8 @@
 <link rel="stylesheet" href="/public-footer.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
 <link rel="stylesheet" href="/typography.css">
+
+<link rel="stylesheet" href="/spotlight-tv-feed.css">
 </head>
 
 <body>
@@ -428,7 +430,16 @@
         legally authorised for that use.
       </div>
     </section>
-  </main>
+
+<section class="spotlight-tv-section" data-face-label="Movie World" aria-labelledby="spotlight-tv-heading-movie_world">
+  <h2 id="spotlight-tv-heading-movie_world">Spotlight Studio releases</h2>
+  <p>Approved creator projects for Movie World, grouped by their selected TV classification.</p>
+  <div class="spotlight-tv-grid" data-spotlight-grid aria-live="polite"></div>
+  <p data-spotlight-status role="status">Loading approved releases…</p>
+</section>
+<script src="/spotlight-tv-feed.js" data-face="movie_world" defer></script>
+
+</main>
 
   <div id="gft-public-footer"></div><script src="/public-footer.js" data-config-endpoint="/api/trust-public-config" defer></script>
 
