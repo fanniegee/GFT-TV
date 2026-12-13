@@ -60,7 +60,7 @@ footer{padding:25px 5%;background:#050c17;border-top:1px solid var(--line);font-
 
 <link rel="stylesheet" href="/spotlight-tv-feed.css">
 </head>
-<body>
+<body data-tv-channel="sports_news">
 <header>
 <a class="brand" href="gft-tv.html">GFT<span>.TV</span><small>WORLD SPORTS NEWS</small></a>
 <nav aria-label="News navigation">
@@ -165,5 +165,6 @@ document.querySelector(".hero").style.setProperty("--news-hero",`url("${NEWS_IMA
 
 </script>
 <script src="/spotlight-catalog.js" data-face="sports_news" defer></script>
+<script src="/channel-operations.js" defer></script>
 </body>
 </html>

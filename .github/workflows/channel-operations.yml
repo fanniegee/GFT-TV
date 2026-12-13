@@ -1,0 +1,38 @@
+name: GFT.TV channel operations checks
+
+on:
+  pull_request:
+    paths:
+      - 'src/server.js'
+      - 'public/channel-operations.js'
+      - 'public/*-world.html'
+      - 'public/gft-tv.html'
+      - 'public/sports-news.html'
+      - 'public/world-music.html'
+      - 'public/world-religion.html'
+      - 'public/drama-lab.html'
+      - '.github/workflows/channel-operations.yml'
+  push:
+    branches:
+      - build/live-channel-operations
+    paths:
+      - 'src/server.js'
+      - 'public/channel-operations.js'
+      - 'public/*-world.html'
+      - 'public/gft-tv.html'
+      - 'public/sports-news.html'
+      - 'public/world-music.html'
+      - 'public/world-religion.html'
+      - 'public/drama-lab.html'
+      - '.github/workflows/channel-operations.yml'
+
+jobs:
+  channel-operations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check src/server.js
+      - run: node --check public/channel-operations.js
