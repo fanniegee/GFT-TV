@@ -38,12 +38,12 @@ h1 span{color:var(--gold)}
 .music-feature p{color:#e2d8ed;font-size:13px;line-height:1.7;margin-bottom:0}
 .side-features{display:grid;grid-template-rows:1fr 1fr;gap:19px}
 .genre-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.genre{padding:20px;border-radius:11px;border:1px solid var(--line);background:linear-gradient(145deg,#2b1942,#1a1128);transition:transform .2s,border-color .2s}
+.genre{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:210px;overflow:hidden;padding:20px;border-radius:11px;border:1px solid var(--line);background-color:#1a1128;background-image:linear-gradient(0deg,rgba(15,8,26,.96),rgba(15,8,26,.14) 100%),var(--genre-image);background-size:cover;background-position:center;transition:transform .2s,border-color .2s}
 .genre:hover{transform:translateY(-3px);border-color:var(--gold)}
-.genre .icon{font-size:24px}
-.genre h3{font-size:18px;margin:12px 0 7px}
-.genre p{font-size:12px;color:var(--muted);line-height:1.65;margin:0}
-.genre a{display:inline-block;margin-top:13px;color:var(--gold);font-size:11px;font-weight:700}
+
+.genre h3{font-size:18px;margin:0 0 7px;text-shadow:0 1px 5px #090610}
+.genre p{font-size:12px;color:#fff;line-height:1.65;margin:0;text-shadow:0 1px 5px #090610}
+.genre a{display:inline-block;margin-top:13px;color:var(--gold);font-size:11px;font-weight:700;text-shadow:0 1px 5px #090610}
 .info-panel{padding:28px;border:1px solid #654c7f;border-radius:13px;background:linear-gradient(120deg,#3b2058,#20132f)}
 .info-panel p{color:#e0d5eb;line-height:1.8}
 .note{font-size:12px;color:var(--muted)}
@@ -160,45 +160,21 @@ document.getElementById("heritageFeature").style.setProperty("--feature-image",`
   ADD GENRES HERE.
   Add another object to MUSIC_GENRES whenever you want to expand the catalogue.
 */
-const MUSIC_GENRES = [
-  ["African Traditional","Mbira, marimba, kora, drumming and regional traditions.","🌍"],
-  ["Sungura & Chimurenga","Zimbabwean sounds, guitar traditions and musical heritage.","🎸"],
-  ["Amapiano & Afrobeat","Contemporary African sounds and dance cultures.","🥁"],
-  ["Gospel & Spiritual","Faith-inspired music from diverse traditions.","🎶"],
-  ["Pop","Popular music and contemporary global hits.","🎤"],
-  ["Rock & Metal","Electric guitars, bands and powerful performance.","🎸"],
-  ["Hip-Hop & Rap","MCs, lyrical expression, beats and street culture.","🎧"],
-  ["R&B & Soul","Melody, vocal expression and soulful traditions.","🎙️"],
-  ["Jazz & Blues","Improvisation, roots music and expressive performance.","🎷"],
-  ["Reggae & Dancehall","Caribbean rhythms and global influence.","🇯🇲"],
-  ["Classical & Opera","Orchestral traditions, composition and vocal artistry.","🎻"],
-  ["Electronic & Dance","Electronic production, DJs and dance music.","🎛️"],
-  ["Country & Folk","Storytelling, acoustic music and regional traditions.","🪕"],
-  ["Latin & Caribbean","Salsa, bachata, merengue and many more styles.","💃"],
-  ["Asian Music","Regional classical, folk and contemporary traditions.","🪷"],
-  ["More Genres","Discover regional music, fusions and emerging styles.","✨"]
-];
+const MUSIC_GENRES = [{"code":"MUSIC_AFRICAN_TRADITIONAL","name":"African Traditional","description":"Mbira, marimba, kora, drumming and regional traditions.","image":"https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_SUNGURA_CHIMURENGA","name":"Sungura & Chimurenga","description":"Zimbabwean sounds, guitar traditions and musical heritage.","image":"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_AMAPIANO_AFROBEAT","name":"Amapiano & Afrobeat","description":"Contemporary African sounds and dance cultures.","image":"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_GOSPEL_SPIRITUAL","name":"Gospel & Spiritual","description":"Faith-inspired music from diverse traditions.","image":"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_POP","name":"Pop","description":"Popular music and contemporary global hits.","image":"https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_ROCK_METAL","name":"Rock & Metal","description":"Electric guitars, bands and powerful performance.","image":"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_HIP_HOP_RAP","name":"Hip-Hop & Rap","description":"MCs, lyrical expression, beats and street culture.","image":"https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_RNB_SOUL","name":"R&B & Soul","description":"Melody, vocal expression and soulful traditions.","image":"https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_JAZZ_BLUES","name":"Jazz & Blues","description":"Improvisation, roots music and expressive performance.","image":"https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_REGGAE_DANCEHALL","name":"Reggae & Dancehall","description":"Caribbean rhythms and global influence.","image":"https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_CLASSICAL_OPERA","name":"Classical & Opera","description":"Orchestral traditions, composition and vocal artistry.","image":"https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_ELECTRONIC_DANCE","name":"Electronic & Dance","description":"Electronic production, DJs and dance music.","image":"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_COUNTRY_FOLK","name":"Country & Folk","description":"Storytelling, acoustic music and regional traditions.","image":"https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_LATIN_CARIBBEAN","name":"Latin & Caribbean","description":"Salsa, bachata, merengue and many more styles.","image":"https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_ASIAN","name":"Asian Music","description":"Regional classical, folk and contemporary traditions.","image":"https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=900&q=80"},{"code":"MUSIC_MORE_GENRES","name":"More Genres","description":"Discover regional music, fusions and emerging styles.","image":"https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=80"}];
 
 const genreGrid = document.getElementById("genreGrid");
-MUSIC_GENRES.forEach(([name,description,icon]) => {
+MUSIC_GENRES.forEach((genre) => {
   const card = document.createElement("article");
   card.className = "genre";
-
-  const symbol = document.createElement("div");
-  symbol.className = "icon";
-  symbol.textContent = icon;
-
+  card.style.setProperty("--genre-image", `url("${genre.image}")`);
   const heading = document.createElement("h3");
-  heading.textContent = name;
-
+  heading.textContent = genre.name;
   const paragraph = document.createElement("p");
-  paragraph.textContent = description;
-
+  paragraph.textContent = genre.description;
   const link = document.createElement("a");
-  link.href = "#about";
+  link.href = "#spotlight-class-" + genre.code;
   link.textContent = "EXPLORE GENRE →";
-
-  card.append(symbol,heading,paragraph,link);
+  card.append(heading, paragraph, link);
   genreGrid.append(card);
 });
 

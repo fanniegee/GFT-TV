@@ -2,10 +2,12 @@
   const script = document.currentScript;
   const face = script?.dataset.face;
   if (!face) return;
+const FACE_CATEGORIES = {"sports_world":[["SPORT_SOCCER","Soccer"],["SPORT_NETBALL","Netball"],["SPORT_RUGBY","Rugby"],["SPORT_CRICKET","Cricket"],["SPORT_GOLF","Golf"],["SPORT_TENNIS","Tennis"],["SPORT_ATHLETICS","Athletics"],["SPORT_BASKETBALL","Basketball"],["SPORT_SWIMMING","Swimming"],["SPORT_BOXING_COMBAT","Boxing & Combat"],["SPORT_MOTORSPORT","Motorsport"],["SPORT_MORE","More Sports"]],"sports_news":[["NEWS_MATCH_REPORTS","Match Reports"],["NEWS_TRANSFERS","Transfers"],["NEWS_AFRICAN_SPORTS","African Sports"],["NEWS_INTERNATIONAL","International"],["NEWS_INTERVIEWS","Interviews"],["NEWS_ANALYSIS","Analysis"],["NEWS_FIXTURES_RESULTS","Fixtures & Results"],["NEWS_VIDEO_REPORTS","Video Reports"]],"world_music":[["MUSIC_AFRICAN_TRADITIONAL","African Traditional"],["MUSIC_SUNGURA_CHIMURENGA","Sungura & Chimurenga"],["MUSIC_AMAPIANO_AFROBEAT","Amapiano & Afrobeat"],["MUSIC_GOSPEL_SPIRITUAL","Gospel & Spiritual"],["MUSIC_POP","Pop"],["MUSIC_ROCK_METAL","Rock & Metal"],["MUSIC_HIP_HOP_RAP","Hip-Hop & Rap"],["MUSIC_RNB_SOUL","R&B & Soul"],["MUSIC_JAZZ_BLUES","Jazz & Blues"],["MUSIC_REGGAE_DANCEHALL","Reggae & Dancehall"],["MUSIC_CLASSICAL_OPERA","Classical & Opera"],["MUSIC_ELECTRONIC_DANCE","Electronic & Dance"],["MUSIC_COUNTRY_FOLK","Country & Folk"],["MUSIC_LATIN_CARIBBEAN","Latin & Caribbean"],["MUSIC_ASIAN","Asian Music"],["MUSIC_MORE_GENRES","More Genres"]],"world_religion":[["REL_CHRISTIANITY","Christianity"],["REL_ISLAM","Islam"],["REL_HINDU_TRADITIONS","Hindu traditions"],["REL_BUDDHISM","Buddhism"],["REL_JUDAISM","Judaism"],["REL_SIKHISM","Sikhism"],["REL_BAHAI_FAITH","Baháʼí Faith"],["REL_INDIGENOUS_TRADITIONS","Indigenous traditions"],["REL_INTERFAITH","Interfaith & worldviews"]],"movie_world":[["FILM_ACTION","Action"],["FILM_ADVENTURE","Adventure"],["FILM_DRAMA","Drama"],["FILM_COMEDY","Comedy"],["FILM_ROMANCE","Romance"],["FILM_THRILLER","Thriller"],["FILM_MYSTERY","Mystery"],["FILM_SCIENCE_FICTION","Science Fiction"],["FILM_FANTASY","Fantasy"],["FILM_HORROR","Horror"],["FILM_CRIME","Crime"],["FILM_FAMILY","Family"],["FILM_HISTORICAL","Historical"],["FILM_BIOGRAPHY","Biography"],["FILM_MUSICAL","Musical"],["FILM_SHORT_FILMS","Short Films"]],"drama_lab":[["DRAMA_THEATRE_STAGE","Theatre & Stage Plays"],["DRAMA_ACTING_PERFORMANCE","Acting & Performance"],["DRAMA_TRADITIONAL_STORYTELLING","Traditional Storytelling"],["DRAMA_BEHIND_SCENES","Behind the Scenes"],["DRAMA_PLAYWRITING_SCRIPTS","Playwriting & Scripts"],["DRAMA_EDUCATION","Drama Education"]]};
+
   const section = document.createElement('section');
   section.className = 'spotlight-publications';
   section.style.cssText = 'max-width:1500px;margin:36px auto;padding:32px 5%;color:inherit';
-  section.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px"><div><div style="font-size:11px;letter-spacing:2px;font-weight:800;opacity:.75">SPOTLIGHT CREATOR RELEASES</div><h2 style="margin:8px 0">Approved publications</h2><p style="margin:0;opacity:.75">Original work reviewed and approved for this GFT.TV channel.</p></div></div><p data-catalog-status role="status" aria-live="polite">Loading approved publications…</p><div data-catalog-grid style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px"></div>';
+  section.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px"><div><div style="font-size:11px;letter-spacing:2px;font-weight:800;opacity:.75">SPOTLIGHT CREATOR RELEASES</div><h2 style="margin:8px 0">Approved publications</h2><p style="margin:0;opacity:.75">Original work reviewed and approved for this GFT.TV channel.</p></div></div><p data-catalog-status role="status" aria-live="polite">Loading approved publications…</p><div data-catalog-grid style="display:grid;grid-template-columns:1fr;gap:22px"></div>';
   const footer = document.getElementById('gft-public-footer');
   (footer || document.querySelector('main') || document.body).before(section);
   const status = section.querySelector('[data-catalog-status]');
@@ -15,28 +17,36 @@
     .then(async response => { const data=await response.json(); if(!response.ok || !data.ok) throw Error(data.error || 'Catalogue unavailable'); return data.items || []; })
     .then(items => {
       grid.replaceChildren();
-      if (!items.length) { status.textContent='No approved creator releases in this channel yet.'; return; }
-      for (const item of items) {
-        const card=document.createElement('article');
-        card.id='publication-'+item.publication_id;
-        card.dataset.publicationId=item.publication_id;
-        card.style.cssText='overflow:hidden;border:1px solid currentColor;border-radius:14px;padding:16px;background:rgba(127,127,127,.08);min-width:0';
-        const video=document.createElement('video');
-        video.controls=true; video.preload='metadata'; video.playsInline=true;
-        video.src=item.mediaUrl; video.style.cssText='width:100%;max-height:260px;border-radius:9px;background:#050b14';
-        const heading=el('h3',item.title); heading.style.margin='12px 0 6px';
-        const category=el('p',item.publication_class_label || item.tv_face_label); category.style.cssText='font-size:.82rem;font-weight:700;opacity:.8;margin:0 0 8px';
-        const description=el('p',item.description); description.style.cssText='font-size:.9rem;line-height:1.6;opacity:.85';
-        const creator=el('p',item.profile?.display_name ? 'Creator: '+item.profile.display_name : 'Spotlight Creator'); creator.style.cssText='font-size:.82rem;opacity:.8';
-        card.append(video,heading,category,description,creator);
-        if (Array.isArray(item.credits) && item.credits.length) {
-          const credits=el('p','Credits: '+item.credits.map(c=>[c.name,c.role].filter(Boolean).join(' — ')).join('; '));
-          credits.style.cssText='font-size:.78rem;opacity:.75';
-          card.append(credits);
+      const byClass=new Map();
+      for(const item of items){const code=String(item.publication_class||'').toUpperCase();if(!byClass.has(code))byClass.set(code,[]);byClass.get(code).push(item);}
+      const categories=FACE_CATEGORIES[face]||[];
+      for(const [code,label] of categories){
+        const group=document.createElement('section');
+        group.id='spotlight-class-'+code;
+        group.style.cssText='scroll-margin-top:24px';
+        const heading=el('h3',label);heading.style.cssText='margin:0 0 12px';
+        const cards=document.createElement('div');cards.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px';
+        const matched=byClass.get(code)||[];
+        for(const item of matched){
+          const card=document.createElement('article');
+          card.id='publication-'+item.publication_id;
+          card.dataset.publicationId=item.publication_id;
+          card.style.cssText='overflow:hidden;border:1px solid currentColor;border-radius:14px;padding:16px;background:rgba(127,127,127,.08);min-width:0';
+          const video=document.createElement('video');video.controls=true;video.preload='metadata';video.playsInline=true;video.src=item.mediaUrl;video.style.cssText='width:100%;max-height:260px;border-radius:9px;background:#050b14';
+          const title=el('h4',item.title);title.style.margin='12px 0 6px';
+          const desc=el('p',item.description);desc.style.cssText='font-size:.9rem;line-height:1.6;opacity:.85';
+          const creator=el('p',item.profile?.display_name?'Creator: '+item.profile.display_name:'Spotlight Creator');creator.style.cssText='font-size:.82rem;opacity:.8';
+          card.append(video,title,desc,creator);
+          if(Array.isArray(item.credits)&&item.credits.length){const credit=el('p','Credits: '+item.credits.map(c=>[c.name,c.role].filter(Boolean).join(' — ')).join('; '));credit.style.cssText='font-size:.78rem;opacity:.75';card.append(credit);}
+          cards.append(card);
         }
-        grid.append(card);
+        group.append(heading);
+        if(!matched.length){const empty=el('p','No approved Spotlight releases in this category yet.');empty.style.cssText='margin:0 0 18px;opacity:.7';group.append(empty);}
+        else group.append(cards);
+        grid.append(group);
       }
-      status.textContent=items.length+' approved publication(s)';
+      if(!categories.length){status.textContent='No approved creator releases in this channel yet.';return [];}
+      status.textContent=items.length?items.length+' approved publication(s) across '+categories.length+' categories':'Browse the channel categories below. Approved Spotlight releases will appear in their selected category.';
       return items;
     })
     .then(async publications => {
