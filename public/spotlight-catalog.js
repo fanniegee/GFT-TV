@@ -11,7 +11,7 @@
   const status = section.querySelector('[data-catalog-status]');
   const grid = section.querySelector('[data-catalog-grid]');
   const el = (tag, text) => { const node=document.createElement(tag); node.textContent=text || ''; return node; };
-  fetch('/api/spotlight/publishing/catalog?face='+encodeURIComponent(face), {cache:'no-store'})
+  fetch('/api/spotlight/publishing/catalog?destination=tv&face='+encodeURIComponent(face), {cache:'no-store'})
     .then(async response => { const data=await response.json(); if(!response.ok || !data.ok) throw Error(data.error || 'Catalogue unavailable'); return data.items || []; })
     .then(items => {
       grid.replaceChildren();
