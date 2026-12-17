@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071326">
+<title>GFT Podcasts | GFT.TV</title>
+<link rel="stylesheet" href="/typography.css">
+<style>
+:root{color-scheme:dark;--navy:#071326;--panel:#10243c;--blue:#1684f5;--cyan:#68d5ef;--ink:#f5f8ff;--muted:#b9cbe0}
+*{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(18px,5vw,64px);border-bottom:1px solid #28425e;background:#061021}
+.brand{font-size:1.25rem;font-weight:850;letter-spacing:.04em}.brand span{color:var(--cyan)}
+nav a{display:inline-block;color:#d8e8fa;text-decoration:none;border:1px solid #3a516d;border-radius:999px;padding:9px 15px;font-weight:700}
+main{max-width:1320px;margin:auto;padding:clamp(20px,5vw,64px)}
+.hero{background:linear-gradient(120deg,#102a48,#111c35);border:1px solid #294866;border-top:4px solid var(--blue);border-radius:22px;padding:clamp(24px,5vw,56px);margin-bottom:28px}
+.eyebrow{color:var(--cyan);font-size:.78rem;font-weight:850;letter-spacing:.18em}.hero h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:14px 0}.hero p{max-width:780px;color:#d4e3f4;font-size:1.12rem}
+.notice{margin-top:22px;padding:14px 17px;border-left:4px solid var(--cyan);background:rgba(7,19,38,.55);border-radius:8px;color:var(--muted)}
+#catalogAnchor{scroll-margin-top:18px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}main{padding:16px}.hero{border-radius:16px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/gft-tv.html" aria-label="GFT.TV homepage"><span>GFT</span>.TV</a><nav><a href="/gft-tv.html#services">← All GFT.TV services</a></nav></header>
+<main>
+<section class="hero">
+<div class="eyebrow">CONVERSATIONS · STORIES · IDEAS</div>
+<h1>GFT Podcasts</h1>
+<p>Listen to and watch approved conversations, interviews, culture, news and learning podcasts.</p>
+<div class="notice">GFT Podcasts supports audio and video podcast releases, grouped by the category selected during Spotlight publishing review.</div>
+</section>
+<div id="catalogAnchor"></div>
+</main>
+<div id="gft-public-footer"></div>
+<script src="/public-footer.js" data-config-endpoint="/api/trust-public-config" defer></script>
+<script src="/spotlight-catalog.js" data-face="gft_podcasts" defer></script>
+</body>
+</html>

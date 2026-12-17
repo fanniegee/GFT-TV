@@ -14,7 +14,7 @@ app.use(express.json());
 app.get('/api/spotlight/publishing/catalog', async (req, res) => {
   res.set('Cache-Control', 'public, max-age=60');
   const face = String(req.query.face || '');
-  const allowedFaces = new Set(['sports_world','sports_news','world_music','world_religion','movie_world','drama_lab']);
+  const allowedFaces = new Set(['sports_world','sports_news','world_music','world_religion','movie_world','drama_lab','gft_live','gft_replay','gft_podcasts','gft_learning']);
   if (face && !allowedFaces.has(face)) return res.status(400).json({ ok:false, error:'Invalid GFT.TV channel.' });
   try {
     const upstream = await fetch(new URL('/api/spotlight/publishing/catalog?destination=tv', GFT_FMT_ORIGIN), {
