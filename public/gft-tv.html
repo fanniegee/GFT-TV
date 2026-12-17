@@ -121,6 +121,10 @@
 
     .hero-button:hover { background: #2995ff; }
 
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .hero-button.secondary { background: #122945; border: 1px solid #3b5d83; }
+    .hero-button.secondary:hover { background: #1a3c61; }
+
     .section {
       padding: 50px 5%;
       max-width: 1600px;
@@ -308,6 +312,8 @@
       <a href="https://gft-fmt.onrender.com/" target="_blank" rel="noopener noreferrer">GFT Home</a>
       <a href="#home">Home</a>
       <a href="#channels">Explore Channels</a>
+      <a href="/viewer-account.html">Viewer account</a>
+      <a href="https://guvazafamilytrust.com/library.html">GFT Library</a>
       <a href="#services">TV Services</a>
       <a href="gft-tv-about.html">About TV</a>
       <a class="admin-login-link" href="https://guvazafamilytrust.com/staff-admin.html?department=tv">Admin Login</a>
@@ -326,7 +332,11 @@
           the rhythm of music and the richness of human cultures —
           your next discovery starts here.
         </p>
-        <a class="hero-button" href="#channels">EXPLORE GFT.TV &nbsp; →</a>
+        <div class="hero-actions">
+          <a class="hero-button" href="#channels">EXPLORE GFT.TV &nbsp; →</a>
+          <a class="hero-button secondary" href="/viewer-account.html">CREATE VIEWER ACCOUNT / SIGN IN</a>
+          <a class="hero-button secondary" href="https://guvazafamilytrust.com/library.html">OPEN GFT LIBRARY</a>
+        </div>
       </div>
     </section>
 
