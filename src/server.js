@@ -11,6 +11,43 @@ const publicationIdPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 app.disable('x-powered-by');
 app.use(express.json());
 
+// GFT.TV serves the viewer account UI and securely proxies its authenticated account
+// API to the Trust backend. The HttpOnly session cookie is passed through unchanged.
+const viewerProxyAllowed = (method, route) => {
+  if (method === 'GET' && ['/channels','/plans','/viewer/me'].includes(route)) return true;
+  if (method === 'GET' && route === '/viewer/verify') return true;
+  if (method === 'POST' && ['/viewer/register','/viewer/resend-verification','/viewer/login','/viewer/logout','/viewer/subscriptions'].includes(route)) return true;
+  if (method === 'POST' && /^\/viewer\/(?:subscriptions|checkout)\/[0-9a-f-]+(?:\/cancel)?$/i.test(route)) return true;
+  return false;
+};
+
+app.use('/api/gft-tv', async (req, res, next) => {
+  const route = req.path;
+  if (!viewerProxyAllowed(req.method, route)) return next();
+  const upstreamUrl = new URL('/api/gft-tv' + req.originalUrl.slice('/api/gft-tv'.length), GFT_FMT_ORIGIN);
+  const headers = { Accept: 'application/json' };
+  if (req.headers.cookie) headers.Cookie = req.headers.cookie;
+  if (req.is('application/json')) headers['Content-Type'] = 'application/json';
+  try {
+    const upstream = await fetch(upstreamUrl, {
+      method: req.method,
+      headers,
+      ...(req.method === 'GET' || req.method === 'HEAD' ? {} : { body: JSON.stringify(req.body || {}) }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const cookies = upstream.headers.getSetCookie?.() || (upstream.headers.get('set-cookie') ? [upstream.headers.get('set-cookie')] : []);
+    for (const cookie of cookies) res.append('Set-Cookie', cookie);
+    res.set('Cache-Control', 'no-store');
+    const contentType = upstream.headers.get('content-type');
+    if (contentType) res.set('Content-Type', contentType);
+    return res.status(upstream.status).send(Buffer.from(await upstream.arrayBuffer()));
+  } catch (error) {
+    console.error('GFT.TV viewer API proxy unavailable:', error.name || 'request error');
+    return res.status(503).json({ ok:false, error:'GFT.TV account services are temporarily unavailable. Please try again shortly.' });
+  }
+});
+
+
 app.get('/api/spotlight/publishing/catalog', async (req, res) => {
   res.set('Cache-Control', 'public, max-age=60');
   const face = String(req.query.face || '');
