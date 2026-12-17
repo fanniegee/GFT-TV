@@ -39,7 +39,7 @@ const FACE_CATEGORIES = {"sports_world":[["SPORT_SOCCER","Soccer"],["SPORT_NETBA
           const title=el('h4',item.title);title.style.margin='12px 0 6px';
           const desc=el('p',item.description);desc.style.cssText='font-size:.9rem;line-height:1.6;opacity:.85';
           const creator=el('p',item.profile?.display_name?'Creator: '+item.profile.display_name:'Spotlight Creator');creator.style.cssText='font-size:.82rem;opacity:.8';
-          card.append(video,title,desc,creator);
+          card.append(media,title,desc,creator);
           if(Array.isArray(item.credits)&&item.credits.length){const credit=el('p','Credits: '+item.credits.map(c=>[c.name,c.role].filter(Boolean).join(' — ')).join('; '));credit.style.cssText='font-size:.78rem;opacity:.75';card.append(credit);}
           cards.append(card);
         }
