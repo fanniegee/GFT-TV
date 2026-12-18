@@ -251,16 +251,18 @@
       content: "";
       position: absolute;
       z-index: -1;
+      /* Match the large rectangular LED wall in the studio photograph. */
       top: 8%;
-      left: 10%;
-      width: 62%;
-      height: 43%;
+      left: 22.5%;
+      width: 38%;
+      height: 40%;
       background-image: url("https://raw.githubusercontent.com/fanniegee/GFT-FMT/main/assets/SpotLight%20Studio%20in%20Blue%20Radiance.png");
       background-repeat: no-repeat;
       background-position: center;
-      background-size: contain;
-      filter: drop-shadow(0 0 16px rgba(38,160,255,.45));
-      opacity: .96;
+      background-size: 100% 100%;
+      border: 1px solid rgba(102,190,255,.8);
+      box-shadow: 0 0 18px rgba(38,160,255,.42), inset 0 0 12px rgba(0,0,0,.18);
+      opacity: 1;
       pointer-events: none;
     }
     #world-sports-news {
