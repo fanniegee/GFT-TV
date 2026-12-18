@@ -636,6 +636,20 @@
           </div>
         </article>
 
+        <article class="gate gate-new" id="travel-discovery" style="--accent:#55b8d8">
+          <div class="gate-content">
+            <span class="gate-number">CHANNEL 16 / TRAVEL & DISCOVERY TV</span>
+            <h3>Travel & Discovery TV</h3>
+            <p>Discover extraordinary destinations, cultures, journeys and unforgettable experiences across Africa and the world.</p>
+            <div class="tags"><span class="tag">World Destinations</span>
+              <span class="tag">African Destinations</span>
+              <span class="tag">Travel Adventures</span>
+              <span class="tag">Cultures & Traditions</span>
+              <span class="tag">Hotels & Resorts</span></div>
+            <a class="gate-link" href="travel-discovery.html">EXPLORE TRAVEL & DISCOVERY <span>→</span></a>
+          </div>
+        </article>
+
         <article class="gate gate-new" id="news-current-affairs" style="--accent:#e07a78">
           <div class="gate-content">
             <span class="gate-number">CHANNEL 08 / NEWS & CURRENT AFFAIRS</span>
@@ -690,7 +704,8 @@
       agriculture: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85",
       health: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=85",
       wildlife: "https://images.unsplash.com/photo-1551969014-7d2c4cddf0b6?auto=format&fit=crop&w=1400&q=85",
-      currentAffairs: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1400&q=85"
+      currentAffairs: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1400&q=85",
+      travel: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=85"
     };
 
     document.querySelector("#guvaza-sports")
@@ -737,6 +752,9 @@
 
     document.querySelector("#news-current-affairs")
       .style.setProperty("--gate-image", `url("${GFT_TV_IMAGES.currentAffairs}")`);
+
+    document.querySelector("#travel-discovery")
+      .style.setProperty("--gate-image", `url("${GFT_TV_IMAGES.travel}")`);
   </script>
 <script src="/channel-operations.js" defer></script>
 
