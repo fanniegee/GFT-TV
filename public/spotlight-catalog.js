@@ -8,14 +8,14 @@ const FACE_CATEGORIES = {"sports_world":[["SPORT_SOCCER","Soccer"],["SPORT_NETBA
   section.className = 'spotlight-publications';
   section.id = 'spotlight-face-' + face;
   section.style.cssText = 'max-width:1500px;margin:36px auto;padding:32px 5%;color:inherit';
-  section.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px"><div><div style="font-size:11px;letter-spacing:2px;font-weight:800;opacity:.75">SPOTLIGHT CREATOR RELEASES</div><h2 style="margin:8px 0">Approved publications</h2><p style="margin:0;opacity:.75">Approved Spotlight work for this GFT.TV channel or service.</p></div></div><p data-catalog-status role="status" aria-live="polite">Loading approved publications…</p><div data-catalog-grid style="display:grid;grid-template-columns:1fr;gap:22px"></div>';
+  section.innerHTML = '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px"><div><div style="font-size:11px;letter-spacing:2px;font-weight:800;opacity:.75">APPROVED PROGRAMMES</div><h2 style="margin:8px 0">Approved publications</h2><p style="margin:0;opacity:.75">Explore approved programmes available on this channel or service.</p></div></div><p data-catalog-status role="status" aria-live="polite">Loading approved publications…</p><div data-catalog-grid style="display:grid;grid-template-columns:1fr;gap:22px"></div>';
   const footer = document.getElementById('gft-public-footer');
   (footer || document.querySelector('main') || document.body).before(section);
   const status = section.querySelector('[data-catalog-status]');
   const grid = section.querySelector('[data-catalog-grid]');
   const el = (tag, text) => { const node=document.createElement(tag); node.textContent=text || ''; return node; };
-  fetch('/api/spotlight/publishing/catalog?destination=tv&face='+encodeURIComponent(face), {cache:'no-store'})
-    .then(async response => { const data=await response.json(); if(!response.ok || !data.ok) throw Error(data.error || 'Catalogue unavailable'); return data.items || []; })
+  fetch('/api/spotlight/publishing/catalog?destination=tv&face='+encodeURIComponent(face), {cache:'no-store',headers:{Accept:'application/json'}})
+    .then(async response => { const type=response.headers.get('content-type')||''; const body=await response.text(); if(!type.includes('application/json')) throw Error('The publications service returned an unexpected response. Please refresh shortly.'); let data; try{data=JSON.parse(body);}catch{throw Error('The publications service returned invalid data. Please refresh shortly.');} if(!response.ok || !data.ok) throw Error(data.error || 'Catalogue unavailable'); return data.items || []; })
     .then(items => {
       grid.replaceChildren();
       const categories=FACE_CATEGORIES[face]||[];
@@ -38,8 +38,8 @@ const FACE_CATEGORIES = {"sports_world":[["SPORT_SOCCER","Soccer"],["SPORT_NETBA
           const isAudio=String(item.media_type||'').toLowerCase().startsWith('audio/');const media=document.createElement(isAudio?'audio':'video');media.controls=true;media.preload='metadata';if(!isAudio)media.playsInline=true;media.src=item.mediaUrl;media.style.cssText='width:100%;max-height:260px;border-radius:9px;background:#050b14';
           const title=el('h4',item.title);title.style.margin='12px 0 6px';
           const desc=el('p',item.description);desc.style.cssText='font-size:.9rem;line-height:1.6;opacity:.85';
-          const creator=el('p',item.profile?.display_name?'Creator: '+item.profile.display_name:'Spotlight Creator');creator.style.cssText='font-size:.82rem;opacity:.8';
-          card.append(media,title,desc,creator);
+          
+          card.append(media,title,desc);
           if(Array.isArray(item.credits)&&item.credits.length){const credit=el('p','Credits: '+item.credits.map(c=>[c.name,c.role].filter(Boolean).join(' — ')).join('; '));credit.style.cssText='font-size:.78rem;opacity:.75';card.append(credit);}
           cards.append(card);
         }
