@@ -26,6 +26,30 @@ h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:9px 0 10px}
 <header><div class="header-inner"><a class="brand" href="gft-tv.html">GFT<span>.TV</span></a><nav aria-label="Viewer navigation"><a href="gft-tv.html">Home</a><a href="viewer-account.html">Viewer Account</a></nav></div></header>
 <main><section class="card" aria-labelledby="channelHeading"><div class="eyebrow">ACCESS EXPLAINED</div><h1 id="channelHeading">Free and monthly channels</h1><p class="muted">TV management controls whether each channel is public or subscription-only. Paid channels remain locked until the server confirms an active subscription. Any price and billing terms will be shown before checkout when payment is connected.</p><div id="channelOverview" class="channel-list" aria-live="polite"><p class="status">Loading available channels…</p></div></section></main>
 <script>
-(async()=>{const root=document.getElementById('channelOverview');try{const r=await fetch('/api/gft-tv/channels',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Channel access details are temporarily unavailable.');const channels=(d.channels||[]).filter(c=>c.enabled);root.replaceChildren();if(!channels.length){const p=document.createElement('p');p.className='status';p.textContent='No channels are currently available.';root.append(p);return;}for(const c of channels){const chip=document.createElement('span');chip.className='chip';const name=document.createElement('span');name.textContent=c.display_name;const tier=document.createElement('small');tier.textContent=c.access_tier==='free'?'Free':'Monthly subscription';chip.append(name,tier);root.append(chip);}}catch(e){const p=document.createElement('p');p.className='status';p.textContent=e.message;root.replaceChildren(p);}})();
+(async()=>{
+  const root=document.getElementById('channelOverview');
+  try{
+    const r=await fetch('/api/gft-tv/channels',{credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'}});
+    const raw=await r.text();
+    const type=r.headers.get('content-type')||'';
+    if(!raw.trim()) throw new Error('The channel service returned an empty response. Please refresh in a moment.');
+    if(!type.includes('application/json')) throw new Error('The channel service is temporarily unavailable. Please try again shortly.');
+    let d; try{d=JSON.parse(raw);}catch{throw new Error('The channel service returned an invalid response. Please try again shortly.');}
+    if(!r.ok||!d.ok) throw new Error(d.error||'Channel access details are temporarily unavailable.');
+    const channels=(d.channels||[]).filter(c=>c.enabled);
+    root.replaceChildren();
+    if(!channels.length){const p=document.createElement('p');p.className='status';p.textContent='Channel access details will appear here.';root.append(p);return;}
+    for(const c of channels){
+      const chip=document.createElement('span');chip.className='chip';
+      const name=document.createElement('span');name.textContent=c.display_name;
+      const tier=document.createElement('small');tier.textContent=c.access_tier==='free'?'Free':'Monthly subscription';
+      chip.append(name,tier);root.append(chip);
+    }
+  }catch(e){
+    const p=document.createElement('p');p.className='status';
+    p.textContent=e.message||'Channel access details are temporarily unavailable.';
+    root.replaceChildren(p);
+  }
+})();
 </script>
 </body></html>
