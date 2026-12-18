@@ -248,28 +248,31 @@
     .news { --accent: #45b7ff; }
     /* Spotlight-branded LED wall within the World Sports News studio card. */
     /* Place Spotlight artwork on the distant rear-wall display, behind the studio desk. */
+    /* Centre the Spotlight logo precisely on the large rear-wall display. */
     #world-sports-news::before {
       content: "";
       position: absolute;
       z-index: -1;
       top: 34%;
-      right: 7%;
-      width: 23%;
-      height: 25%;
+      left: 50%;
+      width: 42%;
+      height: 27%;
+      transform: translateX(-50%);
       background-image: url("https://raw.githubusercontent.com/fanniegee/GFT-FMT/main/assets/SpotLight%20Studio%20in%20Blue%20Radiance.png");
       background-repeat: no-repeat;
       background-position: center;
-      background-size: contain;
-      opacity: .94;
+      background-size: 100% 100%;
+      opacity: .96;
       filter: drop-shadow(0 0 8px rgba(38,160,255,.32));
       pointer-events: none;
     }
     @media (max-width: 700px) {
       #world-sports-news::before {
-        top: 30%;
-        right: 6%;
-        width: 28%;
-        height: 22%;
+        top: 34%;
+        left: 50%;
+        width: 43%;
+        height: 25%;
+        transform: translateX(-50%);
       }
     }
     #world-sports-news {
