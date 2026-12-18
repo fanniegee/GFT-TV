@@ -52,47 +52,9 @@ const FACE_CATEGORIES = {"sports_world":[["SPORT_SOCCER","Soccer"],["SPORT_NETBA
       status.textContent=items.length?items.length+' approved publication(s) across '+categories.length+' categories':'Browse the channel categories below. Approved Spotlight releases will appear in their selected category.';
       return items;
     })
-    .then(async publications => {
-      const response=await fetch('/api/spotlight/marketing/distribution?channel='+encodeURIComponent(face),{cache:'no-store'});
-      const data=await response.json();
-      if(!response.ok||!data.ok)throw Error(data.error||'Campaign placements unavailable');
-      const placements=Array.isArray(data.items)?data.items:[];
-      if(!placements.length)return;
-      const promos=document.createElement('section');
-      promos.className='spotlight-campaign-placements';
-      promos.style.cssText='max-width:1500px;margin:24px auto;padding:0 5%;display:grid;gap:14px';
-      const heading=document.createElement('h2');heading.textContent='Featured creator campaigns';promos.append(heading);
-      const send=(distributionId,eventType)=>{
-        const eventId=crypto.randomUUID();
-        fetch('/api/spotlight/marketing/analytics/events',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-          body:JSON.stringify({eventId,distributionId,eventType})}).catch(()=>{});
-      };
-      for(const placement of placements){
-        const card=document.createElement('article');
-        card.style.cssText='border:1px solid currentColor;border-radius:14px;padding:20px;background:rgba(127,127,127,.12)';
-        const title=document.createElement('h3');title.textContent=placement.title;
-        const description=document.createElement('p');description.textContent=placement.description||placement.objective||'Featured creator campaign';
-        const linked=document.createElement('p');linked.textContent='Featuring: '+(placement.publication_title||'Approved creator release');
-        const cta=document.createElement('a');cta.href='#publication-'+placement.publication_id;cta.textContent='Open featured release';cta.style.cssText='display:inline-block;padding:10px 16px;border-radius:24px;background:#d9a85f;color:#101827;text-decoration:none;font-weight:800';
-        cta.addEventListener('click',()=>send(placement.distribution_id,'click'));
-        card.append(title,description,linked,cta);
-        (Array.isArray(placement.assets)?placement.assets:[]).filter(a=>a&&a.kind==='poster'&&/^https:\/\//i.test(a.url||'')).slice(0,1).forEach(a=>{
-          const img=document.createElement('img');img.src=a.url;img.alt=a.label||placement.title;img.loading='lazy';img.referrerPolicy='no-referrer';img.style.cssText='max-width:180px;max-height:160px;object-fit:contain;display:block;margin:10px 0';card.insertBefore(img,description);
-        });
-        promos.append(card);
-        if('IntersectionObserver' in window){
-          const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){send(placement.distribution_id,'impression');observer.disconnect()}},{threshold:.5});
-          observer.observe(card);
-        } else send(placement.distribution_id,'impression');
-        const videoCard=document.getElementById('publication-'+placement.publication_id);
-        const video=videoCard?.querySelector('video,audio');
-        if(video){
-          let played=false,completed=false;
-          video.addEventListener('play',()=>{if(!played){played=true;send(placement.distribution_id,'play')}});
-          video.addEventListener('ended',()=>{if(!completed){completed=true;send(placement.distribution_id,'complete')}});
-        }
-      }
-      section.before(promos);
-    })
-    .catch(error => { status.textContent=(status.textContent||'')+' · '+(error.message || 'Campaign placements unavailable.'); });
+    .catch(error => {
+      console.error('GFT.TV approved publications:', error);
+      status.textContent = error.message || 'Approved publications are temporarily unavailable.';
+      grid.replaceChildren();
+    });
 })();
