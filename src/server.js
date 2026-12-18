@@ -37,6 +37,29 @@ app.get('/api/operations/public', async (_req, res) => {
 });
 
 
+/* Public Spotlight publication catalogue/media proxy.
+   The publishing API lives on GFT-FMT; GFT.TV pages must not request it
+   from this static site's own origin (which otherwise returns the HTML 404 page). */
+app.use('/api/spotlight/publishing', async (req, res) => {
+  try {
+    const upstreamUrl = new URL('/api/spotlight/publishing' + req.url, 'https://gft-fmt.onrender.com');
+    const upstream = await fetch(upstreamUrl, {
+      method: req.method,
+      headers: { Accept: req.get('accept') || 'application/json' },
+      signal: AbortSignal.timeout(20000)
+    });
+    const body = await upstream.arrayBuffer();
+    res.status(upstream.status);
+    const type = upstream.headers.get('content-type');
+    if (type) res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(Buffer.from(body));
+  } catch (error) {
+    console.error('GFT.TV Spotlight catalogue proxy:', error.name || 'proxy_error');
+    return res.status(503).json({ ok:false, error:'Spotlight publications are temporarily unavailable. Please try again shortly.' });
+  }
+});
+
 /* Viewer-account API proxy: keep viewer sessions on the GFT.TV domain while
    using the central GFT-FMT GFT.TV account and channel services. */
 app.use('/api/gft-tv', async (req, res) => {
