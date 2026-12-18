@@ -253,3 +253,69 @@
 
 .gft-public-footer { margin:0; padding:0; border:0; background:none; max-width:none; text-align:left; }
 .gft-public-footer,.gft-public-footer * { box-sizing:border-box; }
+
+
+/* GFT homepage footer presentation — shared by all GFT service pages */
+.gft-footer-grid{
+  width:min(1250px,calc(100% - 40px));
+  padding:48px 0 38px;
+  grid-template-columns:1.45fr 1fr 1fr 1.15fr;
+  gap:36px;
+  align-items:start;
+}
+.gft-footer-identity{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  padding:0 12px;
+}
+.gft-footer-logo{justify-content:center;flex-wrap:nowrap;margin-bottom:12px}
+.gft-footer-tagline{max-width:360px;margin:0 auto;text-align:center}
+.gft-footer-heritage{margin:20px auto 0}
+.gft-footer-column{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  text-align:center;
+}
+.gft-footer-column h3{
+  width:100%;
+  margin:2px 0 16px;
+  padding:0 0 11px;
+  border-bottom:1px solid rgba(255,255,255,.2);
+  text-align:center;
+}
+.gft-footer-link{
+  width:100%;
+  min-height:35px;
+  justify-content:center;
+  margin:0 0 8px;
+  padding:8px 10px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:9px;
+  background:rgba(255,255,255,.075);
+  text-align:center;
+  line-height:1.35;
+}
+.gft-footer-link:hover{
+  background:rgba(255,255,255,.13);
+  border-color:rgba(241,210,139,.32);
+  transform:translateY(-1px);
+}
+.gft-footer-social{justify-content:center;margin-top:16px}
+.gft-footer-bottom-inner{min-height:48px}
+@media(max-width:800px){
+  .gft-footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 22px;padding:38px 0 30px}
+  .gft-footer-identity{grid-column:1/-1}
+}
+@media(max-width:520px){
+  .gft-footer-grid{width:calc(100% - 28px);grid-template-columns:1fr 1fr;gap:24px 14px;padding:32px 0 26px}
+  .gft-footer-identity{grid-column:1/-1}
+  .gft-footer-link{font-size:9px;padding:8px 6px}
+  .gft-footer-column h3{font-size:14px}
+}
+@media(max-width:380px){
+  .gft-footer-grid{grid-template-columns:1fr}
+  .gft-footer-identity{grid-column:auto}
+}
