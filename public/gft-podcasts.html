@@ -5,6 +5,8 @@
 <meta name="theme-color" content="#071326">
 <title>GFT Podcasts | GFT.TV</title>
 <link rel="stylesheet" href="/typography.css">
+<link rel="stylesheet" href="/public-footer.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
 <style>
 :root{color-scheme:dark;--navy:#071326;--panel:#10243c;--blue:#1684f5;--cyan:#68d5ef;--ink:#f5f8ff;--muted:#b9cbe0}
 *{box-sizing:border-box}body{margin:0;background:var(--navy);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
@@ -17,6 +19,30 @@ main{max-width:1320px;margin:auto;padding:clamp(20px,5vw,64px)}
 .notice{margin-top:22px;padding:14px 17px;border-left:4px solid var(--cyan);background:rgba(7,19,38,.55);border-radius:8px;color:var(--muted)}
 #catalogAnchor{scroll-margin-top:18px}
 @media(max-width:600px){header{align-items:flex-start;flex-direction:column}main{padding:16px}.hero{border-radius:16px}}
+
+/* Consistent centred presentation across all GFT.TV service environments */
+header{justify-content:center;flex-direction:column;text-align:center;padding:22px 5%;}
+header .brand{display:block;text-align:center;}
+header nav{display:flex;justify-content:center;width:100%;}
+main{text-align:center;margin-left:auto;margin-right:auto;}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.hero h1,.hero p{margin-left:auto;margin-right:auto;text-align:center;}
+.eyebrow{text-align:center;}
+.notice{width:min(100%,900px);margin:22px auto 0;text-align:center;border-left:0;border-top:3px solid var(--cyan);}
+#catalogAnchor{text-align:center;}
+.spotlight-publications,.spotlight-publications>div,.spotlight-publications h2,.spotlight-publications h3,.spotlight-publications p,[data-catalog-status]{text-align:center!important;}
+.spotlight-publications>div:first-child{justify-content:center!important;}
+[data-catalog-grid]{justify-items:center;}
+[data-catalog-grid]>section{width:100%;text-align:center;}
+[data-catalog-grid] article{text-align:center;}
+.gft-public-footer,.gft-footer-main,.gft-footer-grid,.gft-footer-identity,.gft-footer-column,.gft-footer-column h3,.gft-footer-tagline,.gft-footer-heritage,.gft-footer-bottom{text-align:center;}
+.gft-footer-grid{justify-items:center;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px;}
+.gft-footer-identity{padding:0;display:flex;flex-direction:column;align-items:center;}
+.gft-footer-logo{justify-content:center;flex-wrap:wrap;}
+.gft-footer-tagline{margin-left:auto;margin-right:auto;}
+.gft-footer-column{display:flex;flex-direction:column;align-items:center;}
+.gft-footer-link{justify-content:center;width:100%;}
+@media(max-width:650px){.gft-footer-grid{grid-template-columns:1fr;gap:24px;}header nav{width:100%;}}
 </style>
 </head>
 <body>
