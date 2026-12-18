@@ -105,7 +105,8 @@
         const connect = createEl("div", "gft-footer-column");
         connect.appendChild(createEl("h3", "", "Connect"));
 
-        const email = safe(contact.email, "");
+        const configuredEmail = safe(contact.email, "");
+        const email = configuredEmail.replace(/^infor@/i, "info@");
         const phone = safe(contact.phone, "");
         const whatsapp = safe(contact.whatsapp, "");
 
@@ -133,6 +134,11 @@
                 )
             );
         }
+
+        const address = safe(contact.address || contact.location || CFG.address || CFG.location, "Harare, Zimbabwe");
+        const website = safe(CFG.website || CFG.websiteUrl || contact.website, "https://guvazafamilytrust.com");
+        connect.appendChild(makeLink("https://maps.google.com/?q=" + encodeURIComponent(address), address, "place"));
+        connect.appendChild(makeLink(website, website.replace(/^https?:\/\//i, "").replace(/\/$/, ""), "language"));
 
         /* Social links */
         const socialWrap = createEl("div", "gft-footer-social");
