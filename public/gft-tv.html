@@ -246,6 +246,26 @@
 
     .sports { --accent: #1689ff; }
     .news { --accent: #45b7ff; }
+    /* Spotlight-branded LED wall within the World Sports News studio card. */
+    #world-sports-news::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 8%;
+      left: 10%;
+      width: 62%;
+      height: 43%;
+      background-image: url("https://raw.githubusercontent.com/fanniegee/GFT-FMT/main/assets/SpotLight%20Studio%20in%20Blue%20Radiance.png");
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: contain;
+      filter: drop-shadow(0 0 16px rgba(38,160,255,.45));
+      opacity: .96;
+      pointer-events: none;
+    }
+    #world-sports-news {
+      background-position: center 42%;
+    }
     .music { --accent: #bd91ff; }
     .faith { --accent: #68d5a0; }
 
@@ -645,7 +665,7 @@
 
     const GFT_TV_IMAGES = {
       sports: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1200&q=85",
-      news: "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1200&q=85",
+      news: "https://www.1stop-studio.tokyo/assets/img/service/youtube-streaming/img_reason_thum02.jpg",
       music: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=85",
       religion: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85",
       movies: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=85",
