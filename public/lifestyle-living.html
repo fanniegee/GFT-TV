@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07152b"><meta name="description" content="Lifestyle & Living on GFT.TV"><title>Lifestyle & Living | GFT.TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071326;--panel:#10213a;--line:#294363;--blue:#1689ff;--sky:#60caff;--muted:#b9c9dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f8fbff;font:16px/1.65 Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}
+header{min-height:72px;padding:14px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:#07152b;border-bottom:1px solid var(--line)}
+.brand{font-size:25px;font-weight:900}.brand span{color:#55b1ff}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+nav{display:flex;gap:10px;flex-wrap:wrap}nav a,.button{display:inline-flex;align-items:center;justify-content:center;padding:9px 13px;border:1px solid #355273;border-radius:8px;background:#122945;color:#c9eaff;font-size:13px;font-weight:700}
+.hero{padding:clamp(55px,9vw,105px) 6%;background:linear-gradient(110deg,#0d2a4b,#10192e 75%);border-bottom:3px solid var(--blue)}
+.hero-inner{max-width:1100px;margin:auto}.eyebrow{color:var(--sky);font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase}
+h1{max-width:900px;margin:13px 0;font-size:clamp(36px,6vw,66px);line-height:1.04;letter-spacing:-1.8px}
+.hero p{max-width:760px;color:#d2deed;font-size:17px;line-height:1.8}
+main{max-width:1400px;margin:auto;padding:45px 5% 65px}.section-heading{margin-bottom:22px}.section-heading h2{font-size:clamp(25px,4vw,35px);margin:0 0 6px}.section-heading p{color:var(--muted);margin:0}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.category{min-width:0;min-height:155px;padding:22px;border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:13px;background:linear-gradient(145deg,#142b48,#0c1b31)}
+.category span{color:var(--sky);font-size:11px;font-weight:800;letter-spacing:2px}.category h2{font-size:19px;margin:12px 0 5px}.category p{color:var(--muted);font-size:13px;margin:0}
+footer{padding:25px 5%;background:#050c17;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media(max-width:850px){.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){header{align-items:flex-start;flex-direction:column}nav{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav a{font-size:12px}.hero{padding:48px 6%}.hero p{font-size:15px}main{padding:32px 5%}.category-grid{grid-template-columns:1fr}}
+</style>
+<link rel="manifest" href="/apps/tv.webmanifest"><link rel="apple-touch-icon" href="/assets/tv-app-192.png"><link rel="stylesheet" href="/install-app.css"><script src="/install-app.js" data-app="tv" defer></script><link rel="stylesheet" href="/public-footer.css"><link rel="stylesheet" href="/typography.css"></head>
+<body data-tv-channel="lifestyle_living">
+<header><a class="brand" href="gft-tv.html">GFT<span>.TV</span><small>LIFESTYLE & LIVING</small></a><nav aria-label="Lifestyle & Living navigation"><a href="gft-tv.html">GFT.TV Home</a><a href="viewer-account.html">Viewer Account</a><a href="channel-access.html">Channel Access</a></nav></header>
+<section class="hero"><div class="hero-inner"><div class="eyebrow">GFT.TV · Dedicated Channel</div><h1>Lifestyle & Living</h1><p>Ideas and inspiration for everyday living, personal style and home life.</p><a class="button" href="#categories">Explore categories ↓</a></div></section>
+<main><div class="section-heading" id="categories"><h2>Explore Lifestyle & Living</h2><p>Select a category to discover its subject area and approved programmes.</p></div><div class="category-grid"><article class="category"><span>03</span><h2>Fashion</h2><p>Explore fashion features, programmes and approved releases.</p></article>
+<article class="category"><span>03</span><h2>Beauty</h2><p>Explore beauty features, programmes and approved releases.</p></article>
+<article class="category"><span>03</span><h2>Food & Cuisine</h2><p>Explore food & cuisine features, programmes and approved releases.</p></article>
+<article class="category"><span>03</span><h2>Cooking</h2><p>Explore cooking features, programmes and approved releases.</p></article>
+<article class="category"><span>03</span><h2>Travel</h2><p>Explore travel features, programmes and approved releases.</p></article>
+<article class="category"><span>03</span><h2>Home Improvement</h2><p>Explore home improvement features, programmes and approved releases.</p></article>
+<article class="category"><span>03</span><h2>Family Living</h2><p>Explore family living features, programmes and approved releases.</p></article></div></main>
+<div id="gft-public-footer"></div><script src="/public-footer.js" data-config-endpoint="/api/trust-public-config" defer></script><script src="/channel-operations.js" defer></script><script src="/gft-tv-access.js" defer></script>
+</body></html>
