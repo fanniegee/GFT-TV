@@ -48,7 +48,7 @@ const FACE_CATEGORIES = {"sports_world":[["SPORT_SOCCER","Soccer"],["SPORT_NETBA
         else group.append(cards);
         grid.append(group);
       }
-      if(!categories.length){status.textContent='No approved creator releases in this channel yet.';return [];}
+      if(!categories.length){status.textContent='No approved programmes are available in this channel yet.';return [];}
       status.textContent=items.length?items.length+' approved publication(s) across '+categories.length+' categories':'Browse the channel categories below. Approved Spotlight releases will appear in their selected category.';
       return items;
     })
