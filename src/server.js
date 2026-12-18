@@ -36,6 +36,32 @@ app.get('/api/operations/public', async (_req, res) => {
   }
 });
 
+
+/* Viewer-account API proxy: keep viewer sessions on the GFT.TV domain while
+   using the central GFT-FMT GFT.TV account and channel services. */
+app.use('/api/gft-tv', async (req, res) => {
+  try {
+    const upstreamUrl = new URL('/api/gft-tv' + req.url, 'https://gft-fmt.onrender.com');
+    const headers = { Accept: req.get('accept') || 'application/json' };
+    if (req.headers.cookie) headers.Cookie = req.headers.cookie;
+    if (req.headers['content-type']) headers['Content-Type'] = req.headers['content-type'];
+    const init = { method: req.method, headers, signal: AbortSignal.timeout(15000) };
+    if (!['GET', 'HEAD'].includes(req.method)) init.body = JSON.stringify(req.body || {});
+    const upstream = await fetch(upstreamUrl, init);
+    const body = await upstream.text();
+    const setCookies = upstream.headers.getSetCookie?.() || [];
+    if (setCookies.length) res.setHeader('Set-Cookie', setCookies);
+    res.status(upstream.status);
+    const type = upstream.headers.get('content-type');
+    if (type) res.setHeader('Content-Type', type);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.send(body);
+  } catch (error) {
+    console.error('GFT.TV viewer API proxy:', error.name || 'proxy_error');
+    return res.status(503).json({ ok:false, error:'GFT.TV viewer services are temporarily unavailable.' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     service: 'GFT.TV',
